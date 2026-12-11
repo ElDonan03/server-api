@@ -10,7 +10,7 @@
 using namespace ServerAPIEvents;
 using namespace geode::prelude;
 
-constexpr int REQUIRED_GD_VERSION = 22081; // we should put this somewhere else probably
+constexpr int REQUIRED_GD_VERSION = 22091; // we should put this somewhere else probably
 
 const StringMap<ServerAPITrust::TrustLevel> ServerAPI::m_trustedModsLUT = {
     {"lblazen.gdps_hub", ServerAPITrust::TrustLevel::HighlyTrusted},
@@ -111,12 +111,12 @@ std::string ServerAPI::getSecondaryUrl() {
 }
 
 void ServerAPI::init() {
-    m_amazon = evaluateAmazon();
+    m_amazon = false;
     static_assert(GEODE_COMP_GD_VERSION == REQUIRED_GD_VERSION, "Unsupported GD version");
     static_assert(IS_SUPPORTED_PLATFORM, "Unsupported platform");
 
-    this->m_baseUrl = (char*)(geode::base::get() + (m_amazon ? BASE_URL_OFFSET_AMAZON : BASE_URL_OFFSET));
-    this->m_secondaryUrl = ZipUtils::base64URLDecode((char *)(geode::base::get() + (m_amazon ? SECONDARY_URL_OFFSET_AMAZON : SECONDARY_URL_OFFSET)));
+    this->m_baseUrl = (char*)(geode::base::get() + BASE_URL_OFFSET);
+    this->m_secondaryUrl = ZipUtils::base64URLDecode((char *)(geode::base::get() + SECONDARY_URL_OFFSET));
     m_cache = ServerCache::none();
 
     // Trims endpoint off of URL.
