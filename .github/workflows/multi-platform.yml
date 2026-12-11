@@ -23,17 +23,12 @@ jobs:
       
       matrix:
         config:
-        - name: Windows
-          os: ubuntu-latest
-          target: Win64
-
-        - name: Windows
-          os: ubuntu-latest
-          target: Win64
-
-        - name: Android64
-          os: ubuntu-latest
-          target: Android64
+          - name: Windows
+            os: ubuntu-latest
+            target: Win64
+          - name: Android64
+            os: ubuntu-latest
+            target: Android64
 
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
