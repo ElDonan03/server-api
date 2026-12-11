@@ -24,6 +24,7 @@ struct ServerUpdatingEvent : ::geode::Event<ServerUpdatingEvent, bool(const ::ge
 // thx prevter for the help
 
 namespace ServerAPIEvents {
+using ServerRegistry = ::std::map<int, ::std::pair<::std::string, int>>;
 
 /// @brief Represents server information
 struct Server {
@@ -89,7 +90,7 @@ GEODE_EVENT_EXPORT(::std::string, getSecondaryUrl, (), ());
 
 /// @brief Gets a copy the entire registry of servers
 /// @return Map of int (ID) and pair of string (URL) and int (Priority)
-GEODE_EVENT_EXPORT(::std::map<int, ::std::pair<::std::string, int>>, getRegisteredServers, (), ());
+GEODE_EVENT_EXPORT(ServerRegistry, getRegisteredServers, (), ());
 } // namespace ServerAPIEvents
 
 namespace ServerAPITrust {
