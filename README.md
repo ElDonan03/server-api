@@ -1,4 +1,37 @@
 # Server API
+
+API to communicate with servers, allowing public and private server support. Also allows GDPS developers to use URLs longer than 35 characters!
+
+## Current release and compatibility
+
+- **Current version:** 4.0.3
+- **Geometry Dash:** 2.2091 (Windows and Android 64-bit)
+- **Geode SDK/runtime:** 6.1.0
+
+## Changes in version 4.0.3
+
+- Added automatic redirection for supported Geode mod web requests targeting the official Geometry Dash server endpoints.
+- Requests to the active GDPS are redirected only when a server is registered and selected.
+- Added the **Redirect mods' server requests** setting. It is enabled by default and lets users turn automatic redirection on or off.
+- Added a per-request opt-out cookie: `__SERVERAPI_NO_OVERRIDE_URL=1`.
+- Kept the legacy opt-in cookie: `__SERVERAPI_OVERRIDE_URL=1`, which can force redirection when automatic redirection is disabled.
+- Requests to unrelated external services are left unchanged.
+
+### Compatibility notes
+
+Redirection applies to Geode's `web::WebRequest` requests whose URLs match Geometry Dash's official base or secondary server endpoints. It does not intercept every networking implementation. Mods using custom networking stacks, hard-coded external services, or GDPS features that are not implemented by the target server may still be incompatible. Compatibility with every third-party mod is not guaranteed.
+
+GDPS Switcher 2.0.3 requires Server API 4.0.3.
+
+## Installation requirements
+
+- Geometry Dash 2.2091.
+- Geode 6.1.0.
+- Windows or Android 64-bit.
+
+---
+
+# Server API
 API to communicate with servers, allowing public and private server support. Also allows GDPS developers to use URLs longer than 35 characters!
 
 ## Credits
