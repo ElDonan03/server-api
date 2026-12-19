@@ -126,31 +126,44 @@ void ServerAPI::init() {
     if (this->m_secondaryUrl.size() > 35)
         this->m_secondaryUrl = this->m_secondaryUrl.substr(0, 34);
 
-    // Overrides web requests to base servers from other mods (Requires them to have a cookie __SERVERAPI_OVERRIDE_URL=1)
+    // Redirect Geode WebRequests targeting the official GD endpoints to the active GDPS.
+    // Mods can opt out per request with __SERVERAPI_NO_OVERRIDE_URL=1. The legacy
+    // __SERVERAPI_OVERRIDE_URL=1 cookie still opts in when automatic redirection is disabled.
     m_webRequestInterceptor = web::WebRequestInterceptEvent().listen([](web::WebRequest& req) noexcept -> ListenerResult {
-        bool shouldOverride = false;
-        auto headers = req.getHeaders();
-        // Out of range exception if we don't do this
-        if (!headers.contains("Cookie")) {
+        bool forceOverride = false;
+        bool skipOverride = false;
+        const auto headers = req.getHeaders();
+
+        if (headers.contains("Cookie")) {
+            for (const auto& cookie : headers.at("Cookie")) {
+                if (cookie == "__SERVERAPI_OVERRIDE_URL=1") forceOverride = true;
+                if (cookie == "__SERVERAPI_NO_OVERRIDE_URL=1") skipOverride = true;
+            }
+        }
+
+        if (skipOverride) return ListenerResult::Propagate;
+        if (!Mod::get()->getSettingValue<bool>("redirect-mod-requests") && !forceOverride) {
             return ListenerResult::Propagate;
         }
 
-        for (const auto& cookie : headers.at("Cookie")) {
-            if (cookie != "__SERVERAPI_OVERRIDE_URL=1") continue;
-            shouldOverride = true;
+        const auto currentUrl = ServerAPI::get()->getCurrentURL();
+        if (currentUrl.empty() || currentUrl == "NONE_REGISTERED") {
+            return ListenerResult::Propagate;
         }
-        if (!shouldOverride) return ListenerResult::Propagate;
 
         std::string url = req.getUrl();
-        if (url.starts_with(ServerAPI::get()->getBaseUrl())) {
-            url.replace(0, ServerAPI::get()->getBaseUrl().size(), ServerAPI::get()->getCurrentURL());
-        } else if (url.starts_with(ServerAPI::get()->getSecondaryUrl())) {
-            url.replace(0, ServerAPI::get()->getSecondaryUrl().size(), ServerAPI::get()->getCurrentURL());
+        const auto& baseUrl = ServerAPI::get()->getBaseUrl();
+        const auto& secondaryUrl = ServerAPI::get()->getSecondaryUrl();
+
+        if (!baseUrl.empty() && url.starts_with(baseUrl)) {
+            url.replace(0, baseUrl.size(), currentUrl);
+        } else if (!secondaryUrl.empty() && url.starts_with(secondaryUrl)) {
+            url.replace(0, secondaryUrl.size(), currentUrl);
         } else {
             return ListenerResult::Propagate;
         }
-        req.url(std::move(url));
 
+        req.url(std::move(url));
         return ListenerResult::Propagate;
     });
 }
