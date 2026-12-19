@@ -6,7 +6,7 @@
   },
   "id": "km7dev.server_api",
   "name": "Server API",
-  "version": "v4.0.2",
+  "version": "v4.0.3",
   "developers": ["km7dev", "Alphii"],
   "description": "An API for using other GD servers",
   "api": {
@@ -31,6 +31,12 @@
       "name": "Disable NCS Fix",
       "description": "Disables replacing Newgrounds download URLs with Private Server URLs.",
       "default": false
+    },
+    "redirect-mod-requests": {
+      "type": "bool",
+      "name": "Redirect mods' server requests",
+      "description": "Automatically redirects Geode mod requests to official Geometry Dash endpoints to the active GDPS. Requests can opt out individually.",
+      "default": true
     }
   }
 }
