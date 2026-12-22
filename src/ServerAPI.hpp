@@ -15,30 +15,22 @@
 
 class SERVER_API_DLL ServerAPI {
 private:
-    // Putting our *CURRENT* server in a cache and returning it for getters.
-    // Setters will re-evaluate the cache.
     struct ServerCache {
         int ID;
         std::string URL;
         int Priority;
-
         static const ServerCache none() {
-            return {
-                .ID = 0,
-                .URL = "NONE_REGISTERED",
-                .Priority = INT_MIN
-            };
+            return {.ID = -1, .URL = "NONE_REGISTERED", .Priority = INT_MIN};
         }
     };
     ServerCache m_cache;
-    // <id, <url, prio>>
     int m_nextId = 0;
     std::string m_baseUrl;
     std::string m_secondaryUrl;
     bool m_amazon = false;
     static const geode::utils::StringMap<ServerAPITrust::TrustLevel> m_trustedModsLUT;
     geode::ListenerHandle m_webRequestInterceptor;
-protected: 
+protected:
     static ServerAPI *instance;
     void init();
     void evaluateCache();
@@ -59,10 +51,8 @@ public:
     std::string getSecondaryUrl();
     std::map<int, std::pair<std::string, int>> getAllServers();
     const geode::utils::StringMap<ServerAPITrust::TrustLevel>& getTrustedMods();
-
     template <typename CFunc, typename... TArgs>
     requires std::invocable<CFunc, ServerAPI*, TArgs...>
     decltype(auto) doAndNotifyIfServerUpdate(CFunc&& func, geode::Mod* updater, TArgs&&... args);
-
     bool isAmazon();
 };
