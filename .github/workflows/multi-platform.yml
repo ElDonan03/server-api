@@ -92,14 +92,14 @@ jobs:
             ## Server API v${{ steps.meta.outputs.version }}
 
             ### Changes
-            - Added automatic redirection for supported Geode web requests targeting official Geometry Dash server endpoints to the active GDPS.
-            - Added the **Redirect mods' server requests** setting, enabled by default.
-            - Added a per-request opt-out cookie: `__SERVERAPI_NO_OVERRIDE_URL=1`.
-            - Preserved the legacy opt-in cookie: `__SERVERAPI_OVERRIDE_URL=1`.
-            - Requests to unrelated external services remain unchanged.
+            - Fixed first-registration and same-ID server URL changes so dependent mods receive server-change notifications.
+            - Added `ServerAPIEvents::isGDPS()` for mods to query whether a non-vanilla GDPS endpoint is active.
+            - Fixed active-server cache recalculation when a registered server is removed.
+            - Kept automatic redirection limited to supported Geode web requests targeting official Geometry Dash endpoints.
+            
 
             ### Compatibility
             - Geometry Dash 2.2091 (Windows and Android 64-bit).
             - Geode 6.1.0.
 
-            Redirection covers supported Geode `web::WebRequest` requests. Mods using custom networking implementations or unsupported GDPS features may require additional compatibility work.
+            Mods must use the Server API shared query/event or supported Geode web requests to benefit from automatic detection/routing; custom networking implementations may still need their own integration.
