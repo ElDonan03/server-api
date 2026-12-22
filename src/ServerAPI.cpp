@@ -93,9 +93,7 @@ const StringMap<ServerAPITrust::TrustLevel>& ServerAPI::getTrustedMods() {
 
 void ServerAPI::removeURL(int id) {
     this->m_overrides.erase(id);
-    if (m_overrides.empty()) {
-        m_cache = ServerCache::none();
-    }
+    evaluateCache();
 }
 
 std::map<int, std::pair<std::string, int>> ServerAPI::getAllServers() {
@@ -170,7 +168,7 @@ void ServerAPI::init() {
 
 void ServerAPI::evaluateCache() {
     std::pair<std::string, int> highestServer = std::make_pair("NONE_REGISTERED", INT_MIN);
-    int highestServerId = 0;
+    int highestServerId = -1;
     
     for (const auto& [id, server] : m_overrides) {
         const auto& [url, prio] = server;
@@ -197,6 +195,7 @@ template <typename CFunc, typename... TArgs>
 requires std::invocable<CFunc, ServerAPI*, TArgs...> // Must be method of ServerAPI
 decltype(auto) ServerAPI::doAndNotifyIfServerUpdate(CFunc&& func, Mod* updater, TArgs&&... args) {
     int oldID = m_cache.ID;
+    const auto oldURL = m_cache.URL;
 
     // Void is an incomplete type, so we have to hack our way around it
     using TRet = VoidCastT<std::invoke_result_t<CFunc, ServerAPI*, TArgs...>>;
@@ -208,7 +207,7 @@ decltype(auto) ServerAPI::doAndNotifyIfServerUpdate(CFunc&& func, Mod* updater, 
     );
 
     // Server has updated
-    if (oldID != m_cache.ID) {
+    if (oldID != m_cache.ID || oldURL != m_cache.URL) {
         ServerUpdatingEvent().send(updater, m_cache.URL);
     }
 
@@ -271,6 +270,18 @@ std::string ServerAPIEvents::getSecondaryUrl() {
 
 std::map<int, std::pair<std::string, int>> ServerAPIEvents::getRegisteredServers() {
     return ServerAPI::get()->getAllServers();
+}
+
+bool ServerAPIEvents::isGDPS() {
+    auto normalize = [](std::string value) {
+        while (value.size() > 1 && value.back() == '/') value.pop_back();
+        return value;
+    };
+    const auto current = normalize(ServerAPI::get()->getCurrentURL());
+    if (current.empty() || current == "NONE_REGISTERED") return false;
+    const auto base = normalize(ServerAPI::get()->getBaseUrl());
+    const auto secondary = normalize(ServerAPI::get()->getSecondaryUrl());
+    return current != base && current != secondary;
 }
 
 StringMap<ServerAPITrust::TrustLevel> ServerAPITrust::getTrustedMods() {
