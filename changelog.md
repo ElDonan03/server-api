@@ -1,3 +1,9 @@
+# 4.0.4
+- Fixed server-change notifications when the active server URL changes without changing its registry ID, including the first GDPS registration.
+- Added `ServerAPIEvents::isGDPS()` so mods can query whether a non-vanilla GDPS server is currently active.
+- Fixed active-server cache handling when a registered server is removed.
+- Kept automatic redirection limited to supported Geode web requests and official GD endpoints.
+
 # 4.0.1
 - Updated GitHub link and removed old server and site links
 # 4.0.0
